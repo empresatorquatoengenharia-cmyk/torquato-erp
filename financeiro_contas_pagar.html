@@ -14,7 +14,7 @@
     <!-- Header Principal -->
     <header class="bg-slate-900 border-b border-slate-800 px-6 py-4 flex items-center justify-between">
         <div class="flex items-center space-x-3">
-            <div class="w-10 h-10 bg-amber-500 text-slate-950 font-black rounded-xl flex items-center justify-center text-lg shadow-md border border-amber-400">TE</div>
+            <div id="header-logo-container" class="w-10 h-10 bg-amber-500 text-slate-950 font-black rounded-xl flex items-center justify-center text-lg shadow-md border border-amber-400 overflow-hidden">TE</div>
             <div>
                 <h1 class="text-lg font-bold text-white tracking-tight">Torquato ERP</h1>
                 <p class="text-[10px] text-slate-400">Módulo Financeiro • Contas a Pagar & Tesouraria</p>
@@ -86,7 +86,7 @@
 
         <!-- Conteúdo Central -->
         <main class="flex-1 p-8 max-w-7xl space-y-6">
-            
+
             <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-slate-900 border border-slate-800 p-4 rounded-2xl">
                 <div>
                     <h2 class="text-xl font-bold text-white">Contas a Pagar</h2>
@@ -98,33 +98,40 @@
                 </div>
             </div>
 
-            <!-- Filtros -->
-            <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
-                <div>
-                    <label class="block text-slate-400 font-bold mb-1">Centro de Custo (Obra):</label>
-                    <select id="filtro-obra" onchange="carregarContas()" class="w-full bg-slate-950 border border-slate-800 p-2.5 rounded-xl text-white">
-                        <option value="Todos">Todas as Obras / Matriz</option>
-                        <option value="Matriz">Matriz / Sede</option>
-                        <option value="Vila real">Vila Real</option>
-                        <option value="Casa da Andreia">Casa da Andreia</option>
-                    </select>
+            <!-- Filtros & Busca -->
+            <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl space-y-3 text-xs">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                    <div>
+                        <label class="block text-slate-400 font-bold mb-1">Centro de Custo (Obra):</label>
+                        <select id="filtro-obra" onchange="carregarContas()" class="w-full bg-slate-950 border border-slate-800 p-2.5 rounded-xl text-white">
+                            <option value="Todos">Todas as Obras / Matriz</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 font-bold mb-1">Status:</label>
+                        <select id="filtro-status" onchange="carregarContas()" class="w-full bg-slate-950 border border-slate-800 p-2.5 rounded-xl text-white">
+                            <option value="Todos">Todos os Status</option>
+                            <option value="Atrasada">Atrasadas / Vencidas</option>
+                            <option value="Pendente">A Vencer (Pendentes)</option>
+                            <option value="Paga">Pagas</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 font-bold mb-1">Início Vencimento:</label>
+                        <input type="date" id="filtro-data-inicio" onchange="carregarContas()" class="w-full bg-slate-950 border border-slate-800 p-2.5 rounded-xl text-white">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 font-bold mb-1">Fim Vencimento:</label>
+                        <input type="date" id="filtro-data-fim" onchange="carregarContas()" class="w-full bg-slate-950 border border-slate-800 p-2.5 rounded-xl text-white">
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-slate-400 font-bold mb-1">Status:</label>
-                    <select id="filtro-status" onchange="carregarContas()" class="w-full bg-slate-950 border border-slate-800 p-2.5 rounded-xl text-white">
-                        <option value="Todos">Todos os Status</option>
-                        <option value="Atrasada">Atrasadas / Vencidas</option>
-                        <option value="Pendente">A Vencer (Pendentes)</option>
-                        <option value="Paga">Pagas</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-slate-400 font-bold mb-1">Início Vencimento:</label>
-                    <input type="date" id="filtro-data-inicio" value="2026-05-01" onchange="carregarContas()" class="w-full bg-slate-950 border border-slate-800 p-2.5 rounded-xl text-white">
-                </div>
-                <div>
-                    <label class="block text-slate-400 font-bold mb-1">Fim Vencimento:</label>
-                    <input type="date" id="filtro-data-fim" value="2026-05-31" onchange="carregarContas()" class="w-full bg-slate-950 border border-slate-800 p-2.5 rounded-xl text-white">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
+                    <div class="relative flex-1">
+                        <input type="text" id="filtro-busca" oninput="carregarContas()" placeholder="Buscar por código, NFe/recibo, beneficiário, obra ou etiqueta..." class="w-full bg-slate-950 border border-slate-800 p-2.5 rounded-xl text-white placeholder:text-slate-500">
+                    </div>
+                    <button type="button" onclick="limparFiltros()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl border border-slate-700 transition cursor-pointer">
+                        Limpar Filtros
+                    </button>
                 </div>
             </div>
 
@@ -215,7 +222,7 @@
                         </div>
                         <div>
                             <label class="block text-slate-400 mb-1">Data do Pagamento *</label>
-                            <input type="date" id="pag-data" value="2026-10-19" class="w-full bg-slate-900 border border-slate-800 p-2.5 rounded-lg text-white">
+                            <input type="date" id="pag-data" class="w-full bg-slate-900 border border-slate-800 p-2.5 rounded-lg text-white">
                         </div>
                     </div>
                 </div>
@@ -259,8 +266,6 @@
                         <label class="block text-slate-400 font-bold mb-1">Centro de Custo (Obra) *</label>
                         <select id="cad-obra" required class="w-full bg-slate-950 border border-slate-800 p-3 rounded-xl text-white">
                             <option value="Matriz">Matriz / Sede</option>
-                            <option value="Vila real">Vila Real</option>
-                            <option value="Casa da Andreia">Casa da Andreia</option>
                         </select>
                     </div>
                 </div>
@@ -278,11 +283,15 @@
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         let contaAtualEmEdicao = null;
+        let centrosCustoCache = [];
 
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
             verificarSessao();
-            carregarContas();
-            carregarBancosSelect();
+            document.getElementById('pag-data').value = new Date().toISOString().slice(0, 10);
+            await carregarLogoMatriz();
+            await carregarCentrosCusto();
+            await carregarBancosSelect();
+            await carregarContas();
         });
 
         function verificarSessao() {
@@ -297,31 +306,131 @@
             window.location.href = 'login.html';
         }
 
+        function escaparHtml(texto) {
+            return String(texto || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function normalizarTexto(texto) {
+            return String(texto || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .trim();
+        }
+
+        function parseDataIso(valor) {
+            if (!valor) return null;
+            const s = String(valor).trim();
+            if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+            const br = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+            if (br) return `${br[3]}-${br[2]}-${br[1]}`;
+            const parsed = new Date(s);
+            if (!Number.isNaN(parsed.getTime())) return parsed.toISOString().slice(0, 10);
+            return null;
+        }
+
+        async function carregarLogoMatriz() {
+            const { data } = await supabaseClient.from('empresa_matriz').select('logo_url').eq('id', 1).single();
+            if (data && data.logo_url) {
+                document.getElementById('header-logo-container').innerHTML = `<img src="${data.logo_url}" class="w-full h-full object-cover">`;
+            }
+        }
+
+        async function carregarCentrosCusto() {
+            const opcoes = [];
+            const adicionarOpcao = (valor, rotulo) => {
+                const v = String(valor || '').trim();
+                if (!v) return;
+                if (!opcoes.some(o => normalizarTexto(o.valor) === normalizarTexto(v))) {
+                    opcoes.push({ valor: v, rotulo: rotulo || v });
+                }
+            };
+
+            const [resMatriz, resObras] = await Promise.all([
+                supabaseClient.from('empresa_matriz').select('*').order('id', { ascending: true }),
+                supabaseClient.from('vendas_empreendimentos_obras').select('*').order('id', { ascending: true })
+            ]);
+
+            if (resMatriz.data && resMatriz.data.length > 0) {
+                resMatriz.data.forEach(m => {
+                    const nomeMatriz = m.nome_fantasia || m.razao_social || m.nome || 'Matriz';
+                    adicionarOpcao('Matriz', `${nomeMatriz} (Matriz)`);
+                });
+            } else {
+                adicionarOpcao('Matriz', 'Matriz / Sede');
+            }
+
+            if (resObras.data && resObras.data.length > 0) {
+                resObras.data.forEach(o => {
+                    const nomeObra = o.nome_obra || o.nome || o.titulo || o.empreendimento;
+                    adicionarOpcao(nomeObra, nomeObra);
+                });
+            }
+
+            if (opcoes.length === 1) {
+                adicionarOpcao('Vila real', 'Vila Real');
+                adicionarOpcao('Casa da Andreia', 'Casa da Andreia');
+            }
+
+            centrosCustoCache = opcoes;
+
+            const filtroObra = document.getElementById('filtro-obra');
+            const valorAtualFiltro = filtroObra.value;
+            filtroObra.innerHTML = `<option value="Todos">Todas as Obras / Matriz</option>` +
+                opcoes.map(o => `<option value="${escaparHtml(o.valor)}">${escaparHtml(o.rotulo)}</option>`).join('');
+            if (valorAtualFiltro && Array.from(filtroObra.options).some(opt => opt.value === valorAtualFiltro)) {
+                filtroObra.value = valorAtualFiltro;
+            }
+
+            const cadObra = document.getElementById('cad-obra');
+            const valorAtualCad = cadObra.value;
+            cadObra.innerHTML = opcoes.map(o => `<option value="${escaparHtml(o.valor)}">${escaparHtml(o.rotulo)}</option>`).join('');
+            if (valorAtualCad && Array.from(cadObra.options).some(opt => opt.value === valorAtualCad)) {
+                cadObra.value = valorAtualCad;
+            }
+        }
+
+        function limparFiltros() {
+            document.getElementById('filtro-obra').value = 'Todos';
+            document.getElementById('filtro-status').value = 'Todos';
+            document.getElementById('filtro-data-inicio').value = '';
+            document.getElementById('filtro-data-fim').value = '';
+            document.getElementById('filtro-busca').value = '';
+            carregarContas();
+        }
+
         async function carregarBancosSelect() {
             const { data } = await supabaseClient.from('financeiro_contas_bancarias').select('*');
             const select = document.getElementById('pag-conta-banco');
             if (select && data && data.length > 0) {
-                select.innerHTML = data.map(b => `<option value="${b.nome}">${b.nome} (Saldo: R$ ${Number(b.saldo_atual || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2})})</option>`).join('');
+                select.innerHTML = data.map(b => `<option value="${escaparHtml(b.nome)}">${escaparHtml(b.nome)} (Saldo: R$ ${Number(b.saldo_atual || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2})})</option>`).join('');
             }
         }
 
         async function carregarContas() {
             const obraFiltro = document.getElementById('filtro-obra').value;
             const statusFiltro = document.getElementById('filtro-status').value;
+            const dataInicio = document.getElementById('filtro-data-inicio').value;
+            const dataFim = document.getElementById('filtro-data-fim').value;
+            const termoBusca = normalizarTexto(document.getElementById('filtro-busca').value);
             const tbody = document.getElementById('tabela-contas-corpo');
 
             let query = supabaseClient.from('financeiro_contas_pagar').select('*');
-            if (obraFiltro !== 'Todos') query = query.eq('obra', obraFiltro);
             if (statusFiltro !== 'Todos') query = query.eq('status', statusFiltro);
 
             const { data: contasData, error } = await query;
-            if (error) { tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-red-400">Erro: ${error.message}</td></tr>`; return; }
+            if (error) {
+                tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-red-400">Erro: ${escaparHtml(error.message)}</td></tr>`;
+                return;
+            }
 
-            // Busca todos os tributos válidos na base
             const { data: tributosData } = await supabaseClient.from('financeiro_tributos').select('codigo');
             const codigosTributosValidos = new Set((tributosData || []).map(t => String(t.codigo)));
 
-            // Filtro rígido: remove qualquer conta de tributo cujo código não exista na tabela de tributos
             let lista = (contasData || []).filter(c => {
                 const ben = (c.beneficiario || '').toLowerCase();
                 const etq = (c.etiqueta || '').toLowerCase();
@@ -331,12 +440,35 @@
                 return true;
             });
 
+            if (obraFiltro !== 'Todos') {
+                const alvo = normalizarTexto(obraFiltro);
+                lista = lista.filter(c => normalizarTexto(c.obra) === alvo);
+            }
+
+            if (dataInicio || dataFim) {
+                lista = lista.filter(c => {
+                    const vencIso = parseDataIso(c.vencimento);
+                    if (!vencIso) return false;
+                    if (dataInicio && vencIso < dataInicio) return false;
+                    if (dataFim && vencIso > dataFim) return false;
+                    return true;
+                });
+            }
+
+            if (termoBusca) {
+                lista = lista.filter(c => {
+                    const campos = [c.codigo, c.nfe, c.beneficiario, c.obra, c.etiqueta, c.vencimento, c.status];
+                    return campos.some(campo => normalizarTexto(campo).includes(termoBusca));
+                });
+            }
+
             let totalGeral = 0, totalPago = 0, totalNaoPago = 0;
 
             lista.forEach(c => {
-                totalGeral += Number(c.valor || 0);
-                if (c.status === 'Paga') totalPago += Number(c.valor || 0);
-                else totalNaoPago += Number(c.valor || 0);
+                const v = Number(c.valor || 0);
+                totalGeral += v;
+                if (c.status === 'Paga') totalPago += v;
+                else totalNaoPago += v;
             });
 
             document.getElementById('resumo-total').innerText = `R$ ${totalGeral.toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
@@ -345,22 +477,22 @@
             document.getElementById('resumo-nao-pago').innerText = `R$ ${totalNaoPago.toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
 
             if (lista.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-500">Nenhuma conta a pagar encontrada.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-500">Nenhuma conta a pagar encontrada para os filtros selecionados.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = lista.map(c => `
                 <tr class="border-b border-slate-800/60 ${c.status === 'Atrasada' ? 'bg-amber-500/20' : 'hover:bg-slate-800/40'} transition text-xs">
-                    <td class="p-4 font-bold text-white">#${c.codigo}</td>
-                    <td class="p-4 text-slate-400">${c.nfe || '-'}</td>
-                    <td class="p-4 font-medium text-white">${c.beneficiario}</td>
-                    <td class="p-4 text-right font-bold text-rose-400">R$ ${(c.valor || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2})}</td>
-                    <td class="p-4 text-slate-300">${c.vencimento}</td>
+                    <td class="p-4 font-bold text-white">#${escaparHtml(c.codigo)}</td>
+                    <td class="p-4 text-slate-400">${escaparHtml(c.nfe || '-')}</td>
+                    <td class="p-4 font-medium text-white">${escaparHtml(c.beneficiario)}</td>
+                    <td class="p-4 text-right font-bold text-rose-400">R$ ${Number(c.valor || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2})}</td>
+                    <td class="p-4 text-slate-300">${escaparHtml(c.vencimento || '-')}</td>
                     <td class="p-4 space-x-1">
-                        ${c.cupom_fiscal ? `<a href="${c.cupom_fiscal}" target="_blank" class="bg-amber-500/20 text-amber-300 px-2 py-1 rounded text-[10px] font-bold">Cupom ✓</a>` : '<span class="text-slate-600 text-[10px]">Sem cupom</span>'}
-                        ${c.comprovante_pagamento ? `<a href="${c.comprovante_pagamento}" target="_blank" class="bg-sky-500/20 text-sky-300 px-2 py-1 rounded text-[10px] font-bold">Recibo ✓</a>` : '<span class="text-slate-600 text-[10px]">Sem recibo</span>'}
+                        ${c.cupom_fiscal ? `<a href="${escaparHtml(c.cupom_fiscal)}" target="_blank" class="bg-amber-500/20 text-amber-300 px-2 py-1 rounded text-[10px] font-bold">Cupom ✓</a>` : '<span class="text-slate-600 text-[10px]">Sem cupom</span>'}
+                        ${c.comprovante_pagamento ? `<a href="${escaparHtml(c.comprovante_pagamento)}" target="_blank" class="bg-sky-500/20 text-sky-300 px-2 py-1 rounded text-[10px] font-bold">Recibo ✓</a>` : '<span class="text-slate-600 text-[10px]">Sem recibo</span>'}
                     </td>
-                    <td class="p-4"><span class="${c.status === 'Paga' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'} px-2.5 py-1 rounded-full text-[10px] font-bold">${c.status}</span></td>
+                    <td class="p-4"><span class="${c.status === 'Paga' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'} px-2.5 py-1 rounded-full text-[10px] font-bold">${escaparHtml(c.status)}</span></td>
                     <td class="p-4 text-right">
                         <button onclick="abrirModalDetalhes('${c.id}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-1.5 rounded-lg font-bold text-[11px] transition cursor-pointer">
                             ${c.status === 'Paga' ? 'Detalhes' : 'Pagar'}
@@ -382,8 +514,8 @@
             document.getElementById('det-vencimento').innerText = data.vencimento;
             document.getElementById('det-valor').innerText = `R$ ${Number(data.valor).toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
 
-            document.getElementById('link-cupom-atual').innerHTML = data.cupom_fiscal ? `<a href="${data.cupom_fiscal}" target="_blank" class="text-amber-400 underline text-[11px]">Ver Cupom Atual</a>` : '<span class="text-slate-500 text-[11px]">Nenhum ficheiro anexado</span>';
-            document.getElementById('link-comprovante-atual').innerHTML = data.comprovante_pagamento ? `<a href="${data.comprovante_pagamento}" target="_blank" class="text-sky-400 underline text-[11px]">Ver Comprovante Atual</a>` : '<span class="text-slate-500 text-[11px]">Nenhum ficheiro anexado</span>';
+            document.getElementById('link-cupom-atual').innerHTML = data.cupom_fiscal ? `<a href="${escaparHtml(data.cupom_fiscal)}" target="_blank" class="text-amber-400 underline text-[11px]">Ver Cupom Atual</a>` : '<span class="text-slate-500 text-[11px]">Nenhum ficheiro anexado</span>';
+            document.getElementById('link-comprovante-atual').innerHTML = data.comprovante_pagamento ? `<a href="${escaparHtml(data.comprovante_pagamento)}" target="_blank" class="text-sky-400 underline text-[11px]">Ver Comprovante Atual</a>` : '<span class="text-slate-500 text-[11px]">Nenhum ficheiro anexado</span>';
 
             carregarBancosSelect();
             document.getElementById('modal-detalhes').classList.remove('hidden');
@@ -449,7 +581,10 @@
             }
         }
 
-        function abrirModalNovaConta() { document.getElementById('modal-nova-conta').classList.remove('hidden'); }
+        async function abrirModalNovaConta() {
+            await carregarCentrosCusto();
+            document.getElementById('modal-nova-conta').classList.remove('hidden');
+        }
         function fecharModalNovaConta() { document.getElementById('modal-nova-conta').classList.add('hidden'); }
 
         async function salvarNovaContaSupabase(e) {
