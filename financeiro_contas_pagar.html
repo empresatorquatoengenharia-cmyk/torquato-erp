@@ -175,13 +175,13 @@
         </main>
     </div>
 
-    <!-- MODAL: DETALHES, ANEXOS & LIQUIDAÇÃO -->
+    <!-- MODAL: DETALHES, EDIÇÃO, FORNECEDOR, ANEXOS & LIQUIDAÇÃO -->
     <div id="modal-detalhes" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-3xl p-6 shadow-2xl space-y-6">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-3xl p-6 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-800 pb-4">
                 <div>
                     <h3 class="text-base font-bold text-white" id="modal-titulo-cod">Detalhes da Conta</h3>
-                    <p class="text-xs text-slate-400">Liquide o pagamento, adicione documentos e debite o saldo bancário automaticamente.</p>
+                    <p class="text-xs text-slate-400">Edite os dados, associe a nota ao fornecedor cadastrado, gerencie anexos e efetive o pagamento.</p>
                 </div>
                 <button type="button" onclick="fecharModalDetalhes()" class="text-slate-400 hover:text-white text-lg font-bold cursor-pointer">✕</button>
             </div>
@@ -189,11 +189,34 @@
             <input type="hidden" id="modal-conta-id">
 
             <div class="space-y-4 text-xs">
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 bg-slate-950 p-4 rounded-xl border border-slate-800">
-                    <div><span class="text-slate-400">Beneficiário:</span> <strong id="det-beneficiario" class="block text-white">---</strong></div>
-                    <div><span class="text-slate-400">Centro de Custo:</span> <strong id="det-obra" class="block text-amber-400">---</strong></div>
-                    <div><span class="text-slate-400">Vencimento:</span> <strong id="det-vencimento" class="block text-white">---</strong></div>
-                    <div><span class="text-slate-400">Valor:</span> <strong id="det-valor" class="block text-emerald-400 text-sm">R$ ---</strong></div>
+                <!-- DADOS EDITÁVEIS E ASSOCIAÇÃO DE FORNECEDOR -->
+                <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl space-y-3">
+                    <h4 class="font-bold text-amber-400">Dados da Conta & Associação ao Fornecedor</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="md:col-span-2">
+                            <label class="block text-slate-400 font-bold mb-1">Beneficiário / Fornecedor Cadastrado</label>
+                            <select id="det-fornecedor-select" class="w-full bg-slate-900 border border-slate-800 p-2.5 rounded-lg text-white">
+                                <option value="">A carregar fornecedores...</option>
+                            </select>
+                            <p id="det-beneficiario-atual" class="text-[11px] text-slate-500 mt-1"></p>
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 font-bold mb-1">Nº NFe / Recibo</label>
+                            <input type="text" id="det-nfe" class="w-full bg-slate-900 border border-slate-800 p-2.5 rounded-lg text-white" placeholder="Ex: 56115">
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 font-bold mb-1">Valor (R$)</label>
+                            <input type="number" step="0.01" id="det-valor-input" class="w-full bg-slate-900 border border-slate-800 p-2.5 rounded-lg text-emerald-400 font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 font-bold mb-1">Vencimento</label>
+                            <input type="date" id="det-vencimento-input" class="w-full bg-slate-900 border border-slate-800 p-2.5 rounded-lg text-white">
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 font-bold mb-1">Centro de Custo (Obra)</label>
+                            <select id="det-obra-select" class="w-full bg-slate-900 border border-slate-800 p-2.5 rounded-lg text-white"></select>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- ANEXOS -->
@@ -213,7 +236,7 @@
                 <!-- EFETIVAR PAGAMENTO -->
                 <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl space-y-3">
                     <h4 class="font-bold text-emerald-400">Efetivar Liquidamento / Pagar Conta</h4>
-                    <div class="grid grid-cols-2 gap-3">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-slate-400 mb-1">Conta Bancária / Caixa de Origem *</label>
                             <select id="pag-conta-banco" class="w-full bg-slate-900 border border-slate-800 p-2.5 rounded-lg text-white">
@@ -228,8 +251,9 @@
                 </div>
             </div>
 
-            <div class="flex items-center justify-end space-x-3 border-t border-slate-800 pt-4 text-xs">
+            <div class="flex flex-wrap items-center justify-end gap-2 border-t border-slate-800 pt-4 text-xs">
                 <button type="button" onclick="fecharModalDetalhes()" class="px-4 py-2 bg-slate-800 text-slate-300 font-bold rounded-xl cursor-pointer">Cancelar</button>
+                <button type="button" onclick="salvarEdicaoConta()" class="px-5 py-2 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-xl shadow-lg cursor-pointer">Salvar Alterações</button>
                 <button type="button" onclick="efetivarPagamentoComAnexos()" class="px-6 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl shadow-lg cursor-pointer">Salvar Anexos & Efetivar Pagamento</button>
             </div>
         </div>
@@ -240,12 +264,14 @@
         <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-xl p-6 shadow-2xl space-y-6">
             <div class="flex items-center justify-between border-b border-slate-800 pb-4">
                 <h3 class="text-base font-bold text-white">Cadastrar Nova Conta a Pagar</h3>
-                <button type="button" onclick="fecharModalNovaConta()" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
+                <button type="button" onclick="fecharModalNovaConta()" class="text-slate-400 hover:text-white text-lg font-bold cursor-pointer">✕</button>
             </div>
             <form onsubmit="salvarNovaContaSupabase(event)" class="space-y-4 text-xs">
                 <div>
                     <label class="block text-slate-400 font-bold mb-1">Beneficiário / Fornecedor *</label>
-                    <input type="text" id="cad-beneficiario" required placeholder="Ex: Casas D' Água" class="w-full bg-slate-950 border border-slate-800 p-3 rounded-xl text-white">
+                    <select id="cad-beneficiario" required class="w-full bg-slate-950 border border-slate-800 p-3 rounded-xl text-white">
+                        <option value="">A carregar fornecedores...</option>
+                    </select>
                 </div>
                 <div class="grid grid-cols-2 gap-4">
                     <div>
@@ -284,13 +310,17 @@
 
         let contaAtualEmEdicao = null;
         let centrosCustoCache = [];
+        let fornecedoresCache = [];
 
         window.addEventListener('DOMContentLoaded', async () => {
             verificarSessao();
             document.getElementById('pag-data').value = new Date().toISOString().slice(0, 10);
             await carregarLogoMatriz();
-            await carregarCentrosCusto();
-            await carregarBancosSelect();
+            await Promise.all([
+                carregarCentrosCusto(),
+                carregarFornecedores(),
+                carregarBancosSelect()
+            ]);
             await carregarContas();
         });
 
@@ -340,6 +370,42 @@
             }
         }
 
+        async function carregarFornecedores() {
+            const { data, error } = await supabaseClient
+                .from('fornecedores')
+                .select('*')
+                .order('nome', { ascending: true });
+
+            if (error) {
+                console.error('Erro ao carregar fornecedores:', error);
+                fornecedoresCache = [];
+            } else {
+                fornecedoresCache = data || [];
+            }
+
+            const cadSelect = document.getElementById('cad-beneficiario');
+            if (cadSelect) {
+                if (fornecedoresCache.length === 0) {
+                    cadSelect.innerHTML = `<option value="">Nenhum fornecedor cadastrado em Suprimentos</option>`;
+                } else {
+                    cadSelect.innerHTML = `<option value="">Selecione um fornecedor...</option>` +
+                        fornecedoresCache.map(f => {
+                            const doc = f.cpf_cnpj ? ` (${f.cpf_cnpj})` : '';
+                            return `<option value="${escaparHtml(f.nome)}">${escaparHtml(f.nome)}${escaparHtml(doc)}</option>`;
+                        }).join('');
+                }
+            }
+
+            const detSelect = document.getElementById('det-fornecedor-select');
+            if (detSelect) {
+                detSelect.innerHTML = `<option value="">Manter atual / Sem alteração</option>` +
+                    fornecedoresCache.map(f => {
+                        const doc = f.cpf_cnpj ? ` (${f.cpf_cnpj})` : '';
+                        return `<option value="${escaparHtml(f.nome)}">${escaparHtml(f.nome)}${escaparHtml(doc)}</option>`;
+                    }).join('');
+            }
+        }
+
         async function carregarCentrosCusto() {
             const opcoes = [];
             const adicionarOpcao = (valor, rotulo) => {
@@ -386,12 +452,16 @@
                 filtroObra.value = valorAtualFiltro;
             }
 
+            const optionsHtml = opcoes.map(o => `<option value="${escaparHtml(o.valor)}">${escaparHtml(o.rotulo)}</option>`).join('');
             const cadObra = document.getElementById('cad-obra');
             const valorAtualCad = cadObra.value;
-            cadObra.innerHTML = opcoes.map(o => `<option value="${escaparHtml(o.valor)}">${escaparHtml(o.rotulo)}</option>`).join('');
+            cadObra.innerHTML = optionsHtml;
             if (valorAtualCad && Array.from(cadObra.options).some(opt => opt.value === valorAtualCad)) {
                 cadObra.value = valorAtualCad;
             }
+
+            const detObra = document.getElementById('det-obra-select');
+            if (detObra) detObra.innerHTML = optionsHtml;
         }
 
         function limparFiltros() {
@@ -503,21 +573,31 @@
         }
 
         async function abrirModalDetalhes(id) {
+            await Promise.all([carregarFornecedores(), carregarCentrosCusto(), carregarBancosSelect()]);
+
             const { data, error } = await supabaseClient.from('financeiro_contas_pagar').select('*').eq('id', id).single();
             if (error || !data) { alert('Erro ao carregar detalhes.'); return; }
 
             contaAtualEmEdicao = data;
             document.getElementById('modal-titulo-cod').innerText = `Detalhes da Conta #${data.codigo}`;
             document.getElementById('modal-conta-id').value = data.id;
-            document.getElementById('det-beneficiario').innerText = data.beneficiario;
-            document.getElementById('det-obra').innerText = data.obra;
-            document.getElementById('det-vencimento').innerText = data.vencimento;
-            document.getElementById('det-valor').innerText = `R$ ${Number(data.valor).toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
+
+            const detSelect = document.getElementById('det-fornecedor-select');
+            const fornecedorEncontrado = fornecedoresCache.find(f => normalizarTexto(f.nome) === normalizarTexto(data.beneficiario));
+            detSelect.value = fornecedorEncontrado ? fornecedorEncontrado.nome : '';
+            document.getElementById('det-beneficiario-atual').innerText = `Atual no lançamento: ${data.beneficiario || '-'}`;
+
+            document.getElementById('det-nfe').value = data.nfe && data.nfe !== '-' ? data.nfe : '';
+            document.getElementById('det-valor-input').value = Number(data.valor || 0).toFixed(2);
+            document.getElementById('det-vencimento-input').value = parseDataIso(data.vencimento) || '';
+
+            const detObra = document.getElementById('det-obra-select');
+            const obraMatch = centrosCustoCache.find(o => normalizarTexto(o.valor) === normalizarTexto(data.obra));
+            detObra.value = obraMatch ? obraMatch.valor : (centrosCustoCache[0]?.valor || 'Matriz');
 
             document.getElementById('link-cupom-atual').innerHTML = data.cupom_fiscal ? `<a href="${escaparHtml(data.cupom_fiscal)}" target="_blank" class="text-amber-400 underline text-[11px]">Ver Cupom Atual</a>` : '<span class="text-slate-500 text-[11px]">Nenhum ficheiro anexado</span>';
             document.getElementById('link-comprovante-atual').innerHTML = data.comprovante_pagamento ? `<a href="${escaparHtml(data.comprovante_pagamento)}" target="_blank" class="text-sky-400 underline text-[11px]">Ver Comprovante Atual</a>` : '<span class="text-slate-500 text-[11px]">Nenhum ficheiro anexado</span>';
 
-            carregarBancosSelect();
             document.getElementById('modal-detalhes').classList.remove('hidden');
         }
 
@@ -527,12 +607,26 @@
             document.getElementById('input-comprovante').value = '';
         }
 
-        async function efetivarPagamentoComAnexos() {
+        function obterPayloadEdicaoDetalhes() {
+            const fornecedorEscolhido = document.getElementById('det-fornecedor-select').value;
+            const beneficiarioFinal = fornecedorEscolhido || contaAtualEmEdicao.beneficiario;
+            const nfe = document.getElementById('det-nfe').value.trim() || '-';
+            const valor = Number(document.getElementById('det-valor-input').value);
+            const vencIso = document.getElementById('det-vencimento-input').value;
+            const vencimento = vencIso ? vencIso.split('-').reverse().join('/') : contaAtualEmEdicao.vencimento;
+            const obra = document.getElementById('det-obra-select').value || contaAtualEmEdicao.obra;
+
+            return { beneficiario: beneficiarioFinal, nfe, valor, vencimento, obra };
+        }
+
+        async function salvarEdicaoConta() {
             if (!contaAtualEmEdicao) return;
-            const bancoNome = document.getElementById('pag-conta-banco').value;
-            const dataPagIso = document.getElementById('pag-data').value;
-            const dataPagFormatada = dataPagIso ? dataPagIso.split('-').reverse().join('/') : '';
-            const valorPago = Number(contaAtualEmEdicao.valor || 0);
+            const dadosEditados = obterPayloadEdicaoDetalhes();
+
+            if (!dadosEditados.valor || dadosEditados.valor <= 0) {
+                alert('Informe um valor válido maior que zero.');
+                return;
+            }
 
             let cupomUrl = contaAtualEmEdicao.cupom_fiscal || '';
             let comprovanteUrl = contaAtualEmEdicao.comprovante_pagamento || '';
@@ -544,6 +638,47 @@
             if (fileComprovante) comprovanteUrl = await fazerUploadSupabase(fileComprovante, 'comprovante');
 
             const { error } = await supabaseClient.from('financeiro_contas_pagar').update({
+                ...dadosEditados,
+                cupom_fiscal: cupomUrl,
+                comprovante_pagamento: comprovanteUrl
+            }).eq('id', contaAtualEmEdicao.id);
+
+            if (error) {
+                alert('Erro ao salvar alterações: ' + error.message);
+                return;
+            }
+
+            alert('Alterações salvas e nota associada ao fornecedor com sucesso!');
+            fecharModalDetalhes();
+            carregarContas();
+        }
+
+        async function efetivarPagamentoComAnexos() {
+            if (!contaAtualEmEdicao) return;
+            const dadosEditados = obterPayloadEdicaoDetalhes();
+            const bancoNome = document.getElementById('pag-conta-banco').value;
+            const dataPagIso = document.getElementById('pag-data').value;
+            const dataPagFormatada = dataPagIso ? dataPagIso.split('-').reverse().join('/') : '';
+            const valorPago = Number(dadosEditados.valor || 0);
+
+            if (!valorPago || valorPago <= 0) {
+                alert('Informe um valor válido maior que zero.');
+                return;
+            }
+
+            let cupomUrl = contaAtualEmEdicao.cupom_fiscal || '';
+            let comprovanteUrl = contaAtualEmEdicao.comprovante_pagamento || '';
+
+            const fileCupom = document.getElementById('input-cupom').files[0];
+            const fileComprovante = document.getElementById('input-comprovante').files[0];
+
+            if (fileCupom) cupomUrl = await fazerUploadSupabase(fileCupom, 'cupom');
+            if (fileComprovante) comprovanteUrl = await fazerUploadSupabase(fileComprovante, 'comprovante');
+
+            const jaEstavaPaga = contaAtualEmEdicao.status === 'Paga';
+
+            const { error } = await supabaseClient.from('financeiro_contas_pagar').update({
+                ...dadosEditados,
                 status: 'Paga',
                 pago_em: dataPagFormatada,
                 caixa: bancoNome,
@@ -557,13 +692,15 @@
                 return;
             }
 
-            const { data: bancoData } = await supabaseClient.from('financeiro_contas_bancarias').select('*').eq('nome', bancoNome).single();
-            if (bancoData) {
-                const novoSaldo = Number(bancoData.saldo_atual || 0) - valorPago;
-                await supabaseClient.from('financeiro_contas_bancarias').update({ saldo_atual: novoSaldo }).eq('id', bancoData.id);
+            if (!jaEstavaPaga) {
+                const { data: bancoData } = await supabaseClient.from('financeiro_contas_bancarias').select('*').eq('nome', bancoNome).single();
+                if (bancoData) {
+                    const novoSaldo = Number(bancoData.saldo_atual || 0) - valorPago;
+                    await supabaseClient.from('financeiro_contas_bancarias').update({ saldo_atual: novoSaldo }).eq('id', bancoData.id);
+                }
             }
 
-            alert('Pagamento registado, anexos salvos e saldo bancário debitado com sucesso!');
+            alert('Pagamento registado, anexos salvos e fornecedor vinculado com sucesso!');
             fecharModalDetalhes();
             carregarContas();
         }
@@ -582,7 +719,7 @@
         }
 
         async function abrirModalNovaConta() {
-            await carregarCentrosCusto();
+            await Promise.all([carregarFornecedores(), carregarCentrosCusto()]);
             document.getElementById('modal-nova-conta').classList.remove('hidden');
         }
         function fecharModalNovaConta() { document.getElementById('modal-nova-conta').classList.add('hidden'); }
