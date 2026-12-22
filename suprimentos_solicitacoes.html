@@ -14,7 +14,7 @@
     <!-- Header Principal -->
     <header class="bg-slate-900 border-b border-slate-800 px-6 py-4 flex items-center justify-between">
         <div class="flex items-center space-x-3">
-            <div class="w-10 h-10 bg-amber-500 text-slate-950 font-black rounded-xl flex items-center justify-center text-lg shadow-md border border-amber-400">TE</div>
+            <div id="header-logo-container" class="w-10 h-10 bg-amber-500 text-slate-950 font-black rounded-xl flex items-center justify-center text-lg shadow-md border border-amber-400 overflow-hidden">TE</div>
             <div>
                 <h1 class="text-lg font-bold text-white tracking-tight">Torquato ERP</h1>
                 <p class="text-[10px] text-slate-400">Módulo Suprimentos • Solicitações & Integração Financeira</p>
@@ -49,7 +49,10 @@
                     </nav>
                 </div>
             </div>
-            <div class="pt-4 border-t border-slate-800/80 text-[10px] text-slate-500 text-center">Torquato ERP v1.0 • Minas Gerais</div>
+            <div class="pt-4 border-t border-slate-800/80 text-[10px] text-slate-500 text-center flex flex-col items-center space-y-1">
+                <div id="footer-logo-preview" class="w-6 h-6 flex items-center justify-center"></div>
+                <span>Torquato ERP v1.0 • Minas Gerais</span>
+            </div>
         </aside>
 
         <!-- Conteúdo Central -->
@@ -75,12 +78,13 @@
                                 <th class="p-4">Local de Consumo</th>
                                 <th class="p-4">Produto</th>
                                 <th class="p-4">Quantidade</th>
+                                <th class="p-4">Valor Total</th>
                                 <th class="p-4">Prazo</th>
                                 <th class="p-4">Status</th>
                             </tr>
                         </thead>
                         <tbody id="tabela-solicitacoes-corpo">
-                            <tr><td colspan="6" class="p-6 text-center text-slate-500">A carregar solicitações...</td></tr>
+                            <tr><td colspan="7" class="p-6 text-center text-slate-500">A carregar solicitações...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -100,13 +104,14 @@
                                 <th class="p-4">Local</th>
                                 <th class="p-4">Produto</th>
                                 <th class="p-4">Qtd.</th>
+                                <th class="p-4">Valor Total</th>
                                 <th class="p-4">Prazo</th>
                                 <th class="p-4">Status</th>
                                 <th class="p-4 text-right">Ações</th>
                             </tr>
                         </thead>
                         <tbody id="tabela-aprovacao-corpo">
-                            <tr><td colspan="7" class="p-6 text-center text-slate-500">A carregar painel de aprovação...</td></tr>
+                            <tr><td colspan="8" class="p-6 text-center text-slate-500">A carregar painel de aprovação...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -128,15 +133,23 @@
                         <option value="">A carregar produtos...</option>
                     </select>
                 </div>
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-slate-400 font-bold mb-1">Quantidade *</label>
-                        <input type="number" step="0.01" id="sol-qtd" required placeholder="10" class="w-full bg-slate-950 border border-slate-800 p-3 rounded-xl text-white">
+                        <input type="number" step="0.01" min="0.01" id="sol-qtd" required placeholder="10" oninput="atualizarTotalSolicitacao()" class="w-full bg-slate-950 border border-slate-800 p-3 rounded-xl text-white">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 font-bold mb-1">Valor Unitário (R$) *</label>
+                        <input type="number" step="0.01" min="0.01" id="sol-valor-unit" required placeholder="0.00" oninput="atualizarTotalSolicitacao()" class="w-full bg-slate-950 border border-slate-800 p-3 rounded-xl text-white">
                     </div>
                     <div>
                         <label class="block text-slate-400 font-bold mb-1">Prazo de Entrega *</label>
                         <input type="date" id="sol-prazo" required class="w-full bg-slate-950 border border-slate-800 p-3 rounded-xl text-white">
                     </div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 flex items-center justify-between text-xs">
+                    <span class="text-slate-400">Valor Total Estimado:</span>
+                    <strong id="sol-total-preview" class="text-amber-400 font-mono">R$ 0,00</strong>
                 </div>
                 <div>
                     <label class="block text-slate-400 font-bold mb-1">Local de Consumo / Obra *</label>
@@ -159,6 +172,7 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             verificarSessao();
+            carregarLogoMatriz();
             carregarProdutosSelect();
             carregarLocaisSelect();
             carregarDadosSupabase();
@@ -179,6 +193,10 @@
             });
         });
 
+        function formatarMoeda(v) {
+            return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
         function verificarSessao() {
             const u = localStorage.getItem('torquato_user');
             if (!u) { window.location.href = 'login.html'; return; }
@@ -189,6 +207,14 @@
         function sair() {
             localStorage.removeItem('torquato_user');
             window.location.href = 'login.html';
+        }
+
+        async function carregarLogoMatriz() {
+            const { data } = await supabaseClient.from('empresa_matriz').select('logo_url').eq('id', 1).single();
+            if (data && data.logo_url) {
+                document.getElementById('header-logo-container').innerHTML = `<img src="${data.logo_url}" class="w-full h-full object-cover">`;
+                document.getElementById('footer-logo-preview').innerHTML = `<img src="${data.logo_url}" class="w-full h-full object-contain">`;
+            }
         }
 
         function mudarAba(aba) {
@@ -226,29 +252,40 @@
             selectLocal.innerHTML = '<option value="">Selecione a obra destino...</option>' + locais.map(l => '<option value="' + l.nome + '">' + l.nome + '</option>').join('');
         }
 
+        function atualizarTotalSolicitacao() {
+            const qtd = Number(document.getElementById('sol-qtd').value) || 0;
+            const vUnit = Number(document.getElementById('sol-valor-unit').value) || 0;
+            document.getElementById('sol-total-preview').innerText = formatarMoeda(qtd * vUnit);
+        }
+
         async function carregarDadosSupabase() {
-            const res = await supabaseClient.from('suprimentos_solicitacoes').select('*').order('id', { ascending: false });
+            const res = await supabaseClient.from('suprimentos_solicitacoes').select('*').order('criado_em', { ascending: false });
             const tbodySol = document.getElementById('tabela-solicitacoes-corpo');
             const tbodyApr = document.getElementById('tabela-aprovacao-corpo');
 
             if (res.error || !res.data || res.data.length === 0) {
-                tbodySol.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-slate-500">Nenhuma solicitação encontrada.</td></tr>';
-                tbodyApr.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-500">Nenhuma solicitação para aprovação.</td></tr>';
+                tbodySol.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-500">Nenhuma solicitação encontrada.</td></tr>';
+                tbodyApr.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-500">Nenhuma solicitação para aprovação.</td></tr>';
                 return;
             }
 
-            tbodySol.innerHTML = res.data.map(s => `
-                <tr class="border-b border-slate-800/60 hover:bg-slate-800/40 transition">
-                    <td class="p-4 font-bold text-amber-400">#${s.codigo}</td>
-                    <td class="p-4 text-white">${s.obra}</td>
-                    <td class="p-4 text-slate-300">${s.produto}</td>
-                    <td class="p-4 text-slate-300">${s.qtd} un</td>
-                    <td class="p-4 text-amber-300">${s.prazo}</td>
-                    <td class="p-4"><span class="bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded-full text-[10px] font-bold">${s.status}</span></td>
-                </tr>
-            `).join('');
+            tbodySol.innerHTML = res.data.map(s => {
+                const total = Number(s.valor_total) || (Number(s.qtd || 0) * Number(s.valor_unitario || 0));
+                return `
+                    <tr class="border-b border-slate-800/60 hover:bg-slate-800/40 transition">
+                        <td class="p-4 font-bold text-amber-400">#${s.codigo}</td>
+                        <td class="p-4 text-white">${s.obra}</td>
+                        <td class="p-4 text-slate-300">${s.produto}</td>
+                        <td class="p-4 text-slate-300">${s.qtd} un</td>
+                        <td class="p-4 font-mono text-emerald-300">${total > 0 ? formatarMoeda(total) : '-'}</td>
+                        <td class="p-4 text-amber-300">${s.prazo || '-'}</td>
+                        <td class="p-4"><span class="bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded-full text-[10px] font-bold">${s.status}</span></td>
+                    </tr>
+                `;
+            }).join('');
 
             tbodyApr.innerHTML = res.data.map(s => {
+                const total = Number(s.valor_total) || (Number(s.qtd || 0) * Number(s.valor_unitario || 0));
                 let badge = `<span class="bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded-full text-[10px] font-bold">${s.status}</span>`;
                 let acoes = `<div class="flex items-center justify-end space-x-2">
                     <button type="button" data-id="${s.id}" class="btn-aprovar bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold text-[11px] transition cursor-pointer">Aprovar</button>
@@ -269,7 +306,8 @@
                         <td class="p-4 text-white">${s.obra}</td>
                         <td class="p-4 text-slate-300">${s.produto}</td>
                         <td class="p-4 text-slate-300">${s.qtd} un</td>
-                        <td class="p-4 text-slate-300">${s.prazo}</td>
+                        <td class="p-4 font-mono text-emerald-300">${total > 0 ? formatarMoeda(total) : '-'}</td>
+                        <td class="p-4 text-slate-300">${s.prazo || '-'}</td>
                         <td class="p-4">${badge}</td>
                         <td class="p-4 text-right">${acoes}</td>
                     </tr>
@@ -278,25 +316,56 @@
         }
 
         async function aprovarSolicitacao(id) {
-            const { data: item, error } = await supabaseClient.from('suprimentos_solicitacoes').select('*').eq('id', id).single();
+            const { data: item, error } = await supabaseClient
+                .from('suprimentos_solicitacoes')
+                .select('*')
+                .eq('id', id)
+                .single();
+
             if (error || !item) { alert('Erro ao carregar dados.'); return; }
 
-            if (!confirm(`Deseja aprovar a compra de ${item.qtd} un de "${item.produto}" para a obra "${item.obra}"?`)) return;
+            const qtdAprov = Number(item.qtd_aprovada ?? item.qtd);
+            let valorTotal = Number(item.valor_total) || (qtdAprov * Number(item.valor_unitario || 0));
 
-            await supabaseClient.from('suprimentos_solicitacoes').update({ status: 'Aprovado / Comprar' }).eq('id', id);
+            if (!valorTotal || valorTotal <= 0) {
+                const digitado = prompt(`Solicitação sem valor cadastrado. Informe o valor total (R$) para "${item.produto}" (${qtdAprov} un):`);
+                valorTotal = Number(String(digitado || '').replace(',', '.'));
+                if (!valorTotal || valorTotal <= 0) {
+                    alert('Aprovação cancelada: valor inválido.');
+                    return;
+                }
+            }
+
+            if (!confirm(`Aprovar ${qtdAprov} un de "${item.produto}" por ${formatarMoeda(valorTotal)} para "${item.obra}"?`)) return;
+
+            const { error: errUpd } = await supabaseClient
+                .from('suprimentos_solicitacoes')
+                .update({
+                    status: 'Aprovado / Comprar',
+                    qtd_aprovada: qtdAprov,
+                    valor_total: valorTotal
+                })
+                .eq('id', id);
+
+            if (errUpd) { alert('Erro ao aprovar: ' + errUpd.message); return; }
 
             const novaConta = {
                 codigo: item.codigo,
                 nfe: 'Pedido #' + item.codigo,
                 beneficiario: 'Fornecedor de Materiais (' + item.produto + ')',
-                valor: Number(item.qtd) * 50.00,
+                valor: valorTotal,
                 vencimento: item.prazo,
                 status: 'Pendente',
                 obra: item.obra,
                 etiqueta: 'Compra de Insumos - Obra'
             };
 
-            await supabaseClient.from('financeiro_contas_pagar').insert([novaConta]);
+            const { error: errFin } = await supabaseClient.from('financeiro_contas_pagar').insert([novaConta]);
+            if (errFin) {
+                alert('Solicitação aprovada, mas houve erro ao gerar Contas a Pagar: ' + errFin.message);
+                return;
+            }
+
             alert('Aprovado com sucesso e compromisso gerado no Contas a Pagar!');
             carregarDadosSupabase();
         }
@@ -311,6 +380,8 @@
         function abrirModalNovaSolicitacao() {
             carregarProdutosSelect();
             carregarLocaisSelect();
+            document.getElementById('form-nova-solicitacao').reset();
+            document.getElementById('sol-total-preview').innerText = 'R$ 0,00';
             document.getElementById('modal-solicitacao').classList.remove('hidden');
         }
 
@@ -320,24 +391,38 @@
 
         async function salvarSolicitacaoSupabase(e) {
             e.preventDefault();
+            const u = JSON.parse(localStorage.getItem('torquato_user') || '{}');
+            const qtd = Number(document.getElementById('sol-qtd').value);
+            const valorUnit = Number(document.getElementById('sol-valor-unit').value);
+            const prazoISO = document.getElementById('sol-prazo').value;
+
+            if (qtd <= 0 || valorUnit <= 0) {
+                alert('Informe quantidade e valor unitário maiores que zero.');
+                return;
+            }
+
             const nova = {
                 codigo: String(Math.floor(1000 + Math.random() * 9000)),
-                solicitante: 'Engenharia Torquato',
+                solicitante: u.nome || 'Engenharia Torquato',
                 obra: document.getElementById('sol-local').value,
                 produto: document.getElementById('sol-produto').value,
-                qtd: Number(document.getElementById('sol-qtd').value),
-                prazo: document.getElementById('sol-prazo').value.split('-').reverse().join('/'),
+                qtd,
+                valor_unitario: valorUnit,
+                valor_total: Number((qtd * valorUnit).toFixed(2)),
+                prazo: prazoISO.split('-').reverse().join('/'),
+                data: prazoISO,
                 status: 'Em análise'
             };
 
             const { error } = await supabaseClient.from('suprimentos_solicitacoes').insert([nova]);
             if (error) {
                 alert('Erro ao guardar: ' + error.message);
-            } else {
-                alert('Solicitação enviada com sucesso!');
-                fecharModalNovaSolicitacao();
-                carregarDadosSupabase();
+                return;
             }
+
+            alert('Solicitação enviada com sucesso!');
+            fecharModalNovaSolicitacao();
+            carregarDadosSupabase();
         }
     </script>
 </body>
