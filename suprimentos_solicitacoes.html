@@ -76,8 +76,8 @@
                             <tr class="border-b border-slate-800 text-slate-400 bg-slate-950/50">
                                 <th class="p-4">Solicitação</th>
                                 <th class="p-4">Local de Consumo</th>
-                                <th class="p-4">Produto</th>
-                                <th class="p-4">Quantidade</th>
+                                <th class="p-4">Produtos & Valores</th>
+                                <th class="p-4">Qtd. Total</th>
                                 <th class="p-4">Valor Total</th>
                                 <th class="p-4">Prazo</th>
                                 <th class="p-4">Status</th>
@@ -102,7 +102,7 @@
                             <tr class="border-b border-slate-800 text-slate-400 bg-slate-950/50">
                                 <th class="p-4">Solicitação</th>
                                 <th class="p-4">Local</th>
-                                <th class="p-4">Produto</th>
+                                <th class="p-4">Produtos & Valores</th>
                                 <th class="p-4">Qtd.</th>
                                 <th class="p-4">Valor Total</th>
                                 <th class="p-4">Prazo</th>
@@ -119,44 +119,55 @@
         </main>
     </div>
 
-    <!-- Modal Nova Solicitação -->
+    <!-- Modal Nova Solicitação (Múltiplos Produtos) -->
     <div id="modal-solicitacao" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-xl p-6 shadow-2xl space-y-6">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-4xl p-6 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-800 pb-4">
-                <h3 class="text-base font-bold text-white">Nova Solicitação de Compra</h3>
+                <div>
+                    <h3 class="text-base font-bold text-white">Nova Solicitação de Compra</h3>
+                    <p class="text-[11px] text-slate-400">Adicione 1 ou mais produtos com quantidade e valor unitário individuais.</p>
+                </div>
                 <button type="button" id="btn-fechar-modal" class="text-slate-400 hover:text-white text-lg font-bold cursor-pointer">✕</button>
             </div>
-            <form id="form-nova-solicitacao" class="space-y-4 text-xs">
-                <div>
-                    <label class="block text-slate-400 font-bold mb-1">Produto / Insumo *</label>
-                    <select id="sol-produto" required class="w-full bg-slate-950 border border-slate-800 p-3 rounded-xl text-white">
-                        <option value="">A carregar produtos...</option>
-                    </select>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div>
-                        <label class="block text-slate-400 font-bold mb-1">Quantidade *</label>
-                        <input type="number" step="0.01" min="0.01" id="sol-qtd" required placeholder="10" oninput="atualizarTotalSolicitacao()" class="w-full bg-slate-950 border border-slate-800 p-3 rounded-xl text-white">
-                    </div>
-                    <div>
-                        <label class="block text-slate-400 font-bold mb-1">Valor Unitário (R$) *</label>
-                        <input type="number" step="0.01" min="0.01" id="sol-valor-unit" required placeholder="0.00" oninput="atualizarTotalSolicitacao()" class="w-full bg-slate-950 border border-slate-800 p-3 rounded-xl text-white">
-                    </div>
+
+            <form id="form-nova-solicitacao" class="space-y-5 text-xs">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-slate-400 font-bold mb-1">Prazo de Entrega *</label>
                         <input type="date" id="sol-prazo" required class="w-full bg-slate-950 border border-slate-800 p-3 rounded-xl text-white">
                     </div>
+                    <div>
+                        <label class="block text-slate-400 font-bold mb-1">Local de Consumo / Obra *</label>
+                        <select id="sol-local" required class="w-full bg-slate-950 border border-slate-800 p-3 rounded-xl text-white">
+                            <option value="">A carregar locais...</option>
+                        </select>
+                    </div>
                 </div>
-                <div class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 flex items-center justify-between text-xs">
-                    <span class="text-slate-400">Valor Total Estimado:</span>
-                    <strong id="sol-total-preview" class="text-amber-400 font-mono">R$ 0,00</strong>
+
+                <!-- Lista Dinâmica de Itens -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label class="text-slate-300 font-bold uppercase tracking-wider text-[11px]">Produtos / Insumos da Solicitação</label>
+                        <button type="button" id="btn-adicionar-item" class="bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-500/30 px-3 py-1.5 rounded-xl font-bold transition cursor-pointer">
+                            + Adicionar Produto
+                        </button>
+                    </div>
+
+                    <div id="lista-itens-solicitacao" class="space-y-3"></div>
                 </div>
-                <div>
-                    <label class="block text-slate-400 font-bold mb-1">Local de Consumo / Obra *</label>
-                    <select id="sol-local" required class="w-full bg-slate-950 border border-slate-800 p-3 rounded-xl text-white">
-                        <option value="">A carregar locais...</option>
-                    </select>
+
+                <!-- Resumo Geral -->
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+                    <div class="text-slate-400">
+                        Itens na solicitação: <strong id="sol-qtd-itens" class="text-white">0</strong> •
+                        Soma das quantidades: <strong id="sol-qtd-total" class="text-white">0</strong>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-slate-400 mr-2">Valor Total Geral:</span>
+                        <strong id="sol-total-preview" class="text-amber-400 font-mono text-sm">R$ 0,00</strong>
+                    </div>
                 </div>
+
                 <div class="flex justify-end space-x-3 border-t border-slate-800 pt-4">
                     <button type="button" id="btn-cancelar-modal" class="px-4 py-2 bg-slate-800 text-slate-300 font-bold rounded-xl cursor-pointer">Cancelar</button>
                     <button type="submit" class="px-6 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl cursor-pointer shadow-lg">Enviar Solicitação</button>
@@ -170,20 +181,34 @@
         const SUPABASE_ANON_KEY = 'sb_publishable_G6bt_yL7toxF8vYSpyGLdw_jA8xAtN4';
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        document.addEventListener('DOMContentLoaded', () => {
+        let produtosCache = [];
+        let locaisCache = [{ nome: 'Torquato Engenharia - Matriz' }];
+        let contadorItem = 0;
+
+        document.addEventListener('DOMContentLoaded', async () => {
             verificarSessao();
             carregarLogoMatriz();
-            carregarProdutosSelect();
-            carregarLocaisSelect();
+            await Promise.all([carregarProdutosCache(), carregarLocaisCache()]);
             carregarDadosSupabase();
 
             document.getElementById('btn-aba-solicitacoes').addEventListener('click', () => mudarAba('solicitacoes'));
             document.getElementById('btn-aba-aprovacao').addEventListener('click', () => mudarAba('aprovacao'));
             document.getElementById('btn-nova-solicitacao').addEventListener('click', abrirModalNovaSolicitacao);
+            document.getElementById('btn-adicionar-item').addEventListener('click', () => adicionarLinhaItem());
             document.getElementById('btn-atualizar-lista').addEventListener('click', carregarDadosSupabase);
             document.getElementById('btn-fechar-modal').addEventListener('click', fecharModalNovaSolicitacao);
             document.getElementById('btn-cancelar-modal').addEventListener('click', fecharModalNovaSolicitacao);
             document.getElementById('form-nova-solicitacao').addEventListener('submit', salvarSolicitacaoSupabase);
+
+            document.getElementById('lista-itens-solicitacao').addEventListener('input', recalcularTotaisModal);
+            document.getElementById('lista-itens-solicitacao').addEventListener('change', recalcularTotaisModal);
+            document.getElementById('lista-itens-solicitacao').addEventListener('click', (e) => {
+                const btnRemover = e.target.closest('.btn-remover-item');
+                if (btnRemover) {
+                    const linhaId = btnRemover.getAttribute('data-linha');
+                    removerLinhaItem(linhaId);
+                }
+            });
 
             document.getElementById('tabela-aprovacao-corpo').addEventListener('click', async (e) => {
                 const btnAprovar = e.target.closest('.btn-aprovar');
@@ -195,6 +220,14 @@
 
         function formatarMoeda(v) {
             return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function escaparHtml(texto) {
+            return String(texto || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
         }
 
         function verificarSessao() {
@@ -232,30 +265,140 @@
             }
         }
 
-        async function carregarProdutosSelect() {
-            const selectProd = document.getElementById('sol-produto');
-            const res = await supabaseClient.from('produtos_erp').select('nome').order('nome', { ascending: true });
-            if (res.data && res.data.length > 0) {
-                selectProd.innerHTML = '<option value="">Selecione um produto...</option>' + res.data.map(p => '<option value="' + p.nome + '">' + p.nome + '</option>').join('');
-            } else {
-                selectProd.innerHTML = '<option value="">Nenhum produto encontrado</option>';
-            }
+        async function carregarProdutosCache() {
+            const res = await supabaseClient.from('produtos_erp').select('id, nome, codigo').order('nome', { ascending: true });
+            produtosCache = res.data || [];
         }
 
-        async function carregarLocaisSelect() {
-            let locais = [{ nome: 'Torquato Engenharia - Matriz' }];
+        async function carregarLocaisCache() {
+            locaisCache = [{ nome: 'Torquato Engenharia - Matriz' }];
             const res = await supabaseClient.from('vendas_empreendimentos_obras').select('*');
             if (res.data && res.data.length > 0) {
-                res.data.forEach(o => locais.push({ nome: o.nome_obra }));
+                res.data.forEach(o => locaisCache.push({ nome: o.nome_obra }));
             }
             const selectLocal = document.getElementById('sol-local');
-            selectLocal.innerHTML = '<option value="">Selecione a obra destino...</option>' + locais.map(l => '<option value="' + l.nome + '">' + l.nome + '</option>').join('');
+            selectLocal.innerHTML = '<option value="">Selecione a obra destino...</option>' +
+                locaisCache.map(l => `<option value="${escaparHtml(l.nome)}">${escaparHtml(l.nome)}</option>`).join('');
         }
 
-        function atualizarTotalSolicitacao() {
-            const qtd = Number(document.getElementById('sol-qtd').value) || 0;
-            const vUnit = Number(document.getElementById('sol-valor-unit').value) || 0;
-            document.getElementById('sol-total-preview').innerText = formatarMoeda(qtd * vUnit);
+        function montarOptionsProdutos(selecionado = '') {
+            if (!produtosCache.length) return '<option value="">Nenhum produto encontrado</option>';
+            return '<option value="">Selecione um produto...</option>' + produtosCache.map(p => {
+                const label = p.codigo ? `#${p.codigo} - ${p.nome}` : p.nome;
+                const selected = p.nome === selecionado ? 'selected' : '';
+                return `<option value="${escaparHtml(p.nome)}" ${selected}>${escaparHtml(label)}</option>`;
+            }).join('');
+        }
+
+        function adicionarLinhaItem(item = {}) {
+            const id = ++contadorItem;
+            const container = document.getElementById('lista-itens-solicitacao');
+            const div = document.createElement('div');
+            div.id = `linha-item-${id}`;
+            div.className = 'grid grid-cols-1 md:grid-cols-12 gap-3 bg-slate-950/80 border border-slate-800 p-3 rounded-xl items-end';
+
+            div.innerHTML = `
+                <div class="md:col-span-5">
+                    <label class="block text-slate-400 font-bold mb-1">Produto / Insumo *</label>
+                    <select name="item_produto" required class="w-full bg-slate-900 border border-slate-800 p-2.5 rounded-xl text-white">
+                        ${montarOptionsProdutos(item.produto || '')}
+                    </select>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-slate-400 font-bold mb-1">Qtd. *</label>
+                    <input type="number" name="item_qtd" step="0.01" min="0.01" required value="${item.qtd ?? '1'}" placeholder="10" class="w-full bg-slate-900 border border-slate-800 p-2.5 rounded-xl text-white">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-slate-400 font-bold mb-1">Valor Unit. (R$) *</label>
+                    <input type="number" name="item_valor_unit" step="0.01" min="0.01" required value="${item.valor_unitario ?? ''}" placeholder="0.00" class="w-full bg-slate-900 border border-slate-800 p-2.5 rounded-xl text-white">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-slate-400 font-bold mb-1">Subtotal</label>
+                    <div class="item-subtotal bg-slate-900/60 border border-slate-800/80 p-2.5 rounded-xl text-amber-400 font-mono font-bold truncate">R$ 0,00</div>
+                </div>
+                <div class="md:col-span-1 flex justify-end">
+                    <button type="button" data-linha="${id}" title="Remover item" class="btn-remover-item w-full md:w-auto px-3 py-2.5 bg-rose-950/60 hover:bg-rose-900 text-rose-300 border border-rose-500/20 rounded-xl font-bold transition cursor-pointer">✕</button>
+                </div>
+            `;
+
+            container.appendChild(div);
+            recalcularTotaisModal();
+        }
+
+        function removerLinhaItem(id) {
+            const container = document.getElementById('lista-itens-solicitacao');
+            if (container.children.length <= 1) {
+                alert('A solicitação precisa ter pelo menos 1 produto.');
+                return;
+            }
+            const el = document.getElementById(`linha-item-${id}`);
+            if (el) el.remove();
+            recalcularTotaisModal();
+        }
+
+        function coletarItensModal() {
+            const linhas = Array.from(document.querySelectorAll('#lista-itens-solicitacao > div'));
+            return linhas.map(linha => {
+                const produto = linha.querySelector('[name="item_produto"]').value.trim();
+                const qtd = Number(linha.querySelector('[name="item_qtd"]').value) || 0;
+                const valorUnit = Number(linha.querySelector('[name="item_valor_unit"]').value) || 0;
+                const subtotal = Number((qtd * valorUnit).toFixed(2));
+                return { produto, qtd, valor_unitario: valorUnit, subtotal };
+            });
+        }
+
+        function recalcularTotaisModal() {
+            const linhas = Array.from(document.querySelectorAll('#lista-itens-solicitacao > div'));
+            let totalGeral = 0;
+            let somaQtd = 0;
+
+            linhas.forEach(linha => {
+                const qtd = Number(linha.querySelector('[name="item_qtd"]').value) || 0;
+                const valorUnit = Number(linha.querySelector('[name="item_valor_unit"]').value) || 0;
+                const subtotal = qtd * valorUnit;
+                somaQtd += qtd;
+                totalGeral += subtotal;
+                const elSub = linha.querySelector('.item-subtotal');
+                if (elSub) elSub.innerText = formatarMoeda(subtotal);
+            });
+
+            document.getElementById('sol-qtd-itens').innerText = String(linhas.length);
+            document.getElementById('sol-qtd-total').innerText = somaQtd.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+            document.getElementById('sol-total-preview').innerText = formatarMoeda(totalGeral);
+        }
+
+        function normalizarItens(registro) {
+            if (Array.isArray(registro.itens_json) && registro.itens_json.length > 0) {
+                return registro.itens_json;
+            }
+            if (typeof registro.itens_json === 'string') {
+                try {
+                    const parsed = JSON.parse(registro.itens_json);
+                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                } catch (_) {}
+            }
+            const qtd = Number(registro.qtd || 0);
+            const valorUnit = Number(registro.valor_unitario || 0);
+            const subtotal = Number(registro.valor_total) || Number((qtd * valorUnit).toFixed(2));
+            return [{
+                produto: registro.produto || '-',
+                qtd,
+                valor_unitario: valorUnit,
+                subtotal
+            }];
+        }
+
+        function renderListaProdutosHtml(itens) {
+            return `<ul class="space-y-1">
+                ${itens.map(it => `
+                    <li class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/60 border border-slate-800/70 rounded-lg px-2.5 py-1.5">
+                        <span class="text-white font-medium">${escaparHtml(it.produto)}</span>
+                        <span class="text-slate-400 font-mono text-[11px]">
+                            ${Number(it.qtd || 0)} un × ${formatarMoeda(it.valor_unitario)} = <strong class="text-amber-300">${formatarMoeda(it.subtotal)}</strong>
+                        </span>
+                    </li>
+                `).join('')}
+            </ul>`;
         }
 
         async function carregarDadosSupabase() {
@@ -270,23 +413,28 @@
             }
 
             tbodySol.innerHTML = res.data.map(s => {
-                const total = Number(s.valor_total) || (Number(s.qtd || 0) * Number(s.valor_unitario || 0));
+                const itens = normalizarItens(s);
+                const qtdTotal = itens.reduce((acc, it) => acc + Number(it.qtd || 0), 0) || Number(s.qtd || 0);
+                const total = Number(s.valor_total) || itens.reduce((acc, it) => acc + Number(it.subtotal || 0), 0);
                 return `
-                    <tr class="border-b border-slate-800/60 hover:bg-slate-800/40 transition">
-                        <td class="p-4 font-bold text-amber-400">#${s.codigo}</td>
-                        <td class="p-4 text-white">${s.obra}</td>
-                        <td class="p-4 text-slate-300">${s.produto}</td>
-                        <td class="p-4 text-slate-300">${s.qtd} un</td>
-                        <td class="p-4 font-mono text-emerald-300">${total > 0 ? formatarMoeda(total) : '-'}</td>
-                        <td class="p-4 text-amber-300">${s.prazo || '-'}</td>
-                        <td class="p-4"><span class="bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded-full text-[10px] font-bold">${s.status}</span></td>
+                    <tr class="border-b border-slate-800/60 hover:bg-slate-800/40 transition align-top">
+                        <td class="p-4 font-bold text-amber-400 whitespace-nowrap">#${escaparHtml(s.codigo)}</td>
+                        <td class="p-4 text-white">${escaparHtml(s.obra)}</td>
+                        <td class="p-4 min-w-[260px]">${renderListaProdutosHtml(itens)}</td>
+                        <td class="p-4 text-slate-300 whitespace-nowrap">${qtdTotal} un</td>
+                        <td class="p-4 font-mono text-emerald-300 font-bold whitespace-nowrap">${total > 0 ? formatarMoeda(total) : '-'}</td>
+                        <td class="p-4 text-amber-300 whitespace-nowrap">${escaparHtml(s.prazo || '-')}</td>
+                        <td class="p-4 whitespace-nowrap"><span class="bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded-full text-[10px] font-bold">${escaparHtml(s.status)}</span></td>
                     </tr>
                 `;
             }).join('');
 
             tbodyApr.innerHTML = res.data.map(s => {
-                const total = Number(s.valor_total) || (Number(s.qtd || 0) * Number(s.valor_unitario || 0));
-                let badge = `<span class="bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded-full text-[10px] font-bold">${s.status}</span>`;
+                const itens = normalizarItens(s);
+                const qtdTotal = itens.reduce((acc, it) => acc + Number(it.qtd || 0), 0) || Number(s.qtd || 0);
+                const total = Number(s.valor_total) || itens.reduce((acc, it) => acc + Number(it.subtotal || 0), 0);
+
+                let badge = `<span class="bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded-full text-[10px] font-bold">${escaparHtml(s.status)}</span>`;
                 let acoes = `<div class="flex items-center justify-end space-x-2">
                     <button type="button" data-id="${s.id}" class="btn-aprovar bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold text-[11px] transition cursor-pointer">Aprovar</button>
                     <button type="button" data-id="${s.id}" class="btn-reprovar bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-lg font-bold text-[11px] transition cursor-pointer">Reprovar</button>
@@ -301,15 +449,15 @@
                 }
 
                 return `
-                    <tr class="border-b border-slate-800/60 hover:bg-slate-800/40 transition">
-                        <td class="p-4 font-bold text-amber-400">#${s.codigo}</td>
-                        <td class="p-4 text-white">${s.obra}</td>
-                        <td class="p-4 text-slate-300">${s.produto}</td>
-                        <td class="p-4 text-slate-300">${s.qtd} un</td>
-                        <td class="p-4 font-mono text-emerald-300">${total > 0 ? formatarMoeda(total) : '-'}</td>
-                        <td class="p-4 text-slate-300">${s.prazo || '-'}</td>
-                        <td class="p-4">${badge}</td>
-                        <td class="p-4 text-right">${acoes}</td>
+                    <tr class="border-b border-slate-800/60 hover:bg-slate-800/40 transition align-top">
+                        <td class="p-4 font-bold text-amber-400 whitespace-nowrap">#${escaparHtml(s.codigo)}</td>
+                        <td class="p-4 text-white">${escaparHtml(s.obra)}</td>
+                        <td class="p-4 min-w-[260px]">${renderListaProdutosHtml(itens)}</td>
+                        <td class="p-4 text-slate-300 whitespace-nowrap">${qtdTotal} un</td>
+                        <td class="p-4 font-mono text-emerald-300 font-bold whitespace-nowrap">${total > 0 ? formatarMoeda(total) : '-'}</td>
+                        <td class="p-4 text-slate-300 whitespace-nowrap">${escaparHtml(s.prazo || '-')}</td>
+                        <td class="p-4 whitespace-nowrap">${badge}</td>
+                        <td class="p-4 text-right whitespace-nowrap">${acoes}</td>
                     </tr>
                 `;
             }).join('');
@@ -324,8 +472,9 @@
 
             if (error || !item) { alert('Erro ao carregar dados.'); return; }
 
-            const qtdAprov = Number(item.qtd_aprovada ?? item.qtd);
-            let valorTotal = Number(item.valor_total) || (qtdAprov * Number(item.valor_unitario || 0));
+            const itens = normalizarItens(item);
+            const qtdAprov = Number(item.qtd_aprovada ?? itens.reduce((acc, it) => acc + Number(it.qtd || 0), 0) ?? item.qtd);
+            let valorTotal = Number(item.valor_total) || itens.reduce((acc, it) => acc + Number(it.subtotal || 0), 0);
 
             if (!valorTotal || valorTotal <= 0) {
                 const digitado = prompt(`Solicitação sem valor cadastrado. Informe o valor total (R$) para "${item.produto}" (${qtdAprov} un):`);
@@ -336,7 +485,8 @@
                 }
             }
 
-            if (!confirm(`Aprovar ${qtdAprov} un de "${item.produto}" por ${formatarMoeda(valorTotal)} para "${item.obra}"?`)) return;
+            const resumoProdutos = itens.map(it => `${it.qtd}x ${it.produto} (${formatarMoeda(it.subtotal)})`).join(', ');
+            if (!confirm(`Aprovar ${resumoProdutos} — Total ${formatarMoeda(valorTotal)} para "${item.obra}"?`)) return;
 
             const { error: errUpd } = await supabaseClient
                 .from('suprimentos_solicitacoes')
@@ -349,10 +499,14 @@
 
             if (errUpd) { alert('Erro ao aprovar: ' + errUpd.message); return; }
 
+            const beneficiario = itens.length > 1
+                ? `Fornecedores (${itens.length} itens - Pedido #${item.codigo})`
+                : `Fornecedor de Materiais (${itens[0]?.produto || item.produto})`;
+
             const novaConta = {
                 codigo: item.codigo,
                 nfe: 'Pedido #' + item.codigo,
-                beneficiario: 'Fornecedor de Materiais (' + item.produto + ')',
+                beneficiario,
                 valor: valorTotal,
                 vencimento: item.prazo,
                 status: 'Pendente',
@@ -377,11 +531,11 @@
             carregarDadosSupabase();
         }
 
-        function abrirModalNovaSolicitacao() {
-            carregarProdutosSelect();
-            carregarLocaisSelect();
+        async function abrirModalNovaSolicitacao() {
+            await Promise.all([carregarProdutosCache(), carregarLocaisCache()]);
             document.getElementById('form-nova-solicitacao').reset();
-            document.getElementById('sol-total-preview').innerText = 'R$ 0,00';
+            document.getElementById('lista-itens-solicitacao').innerHTML = '';
+            adicionarLinhaItem();
             document.getElementById('modal-solicitacao').classList.remove('hidden');
         }
 
@@ -392,23 +546,30 @@
         async function salvarSolicitacaoSupabase(e) {
             e.preventDefault();
             const u = JSON.parse(localStorage.getItem('torquato_user') || '{}');
-            const qtd = Number(document.getElementById('sol-qtd').value);
-            const valorUnit = Number(document.getElementById('sol-valor-unit').value);
             const prazoISO = document.getElementById('sol-prazo').value;
+            const local = document.getElementById('sol-local').value;
+            const itens = coletarItensModal();
 
-            if (qtd <= 0 || valorUnit <= 0) {
-                alert('Informe quantidade e valor unitário maiores que zero.');
+            if (!itens.length || itens.some(it => !it.produto || it.qtd <= 0 || it.valor_unitario <= 0)) {
+                alert('Preencha o produto, a quantidade e o valor unitário (maiores que zero) em todos os itens.');
                 return;
             }
+
+            const qtdTotal = Number(itens.reduce((acc, it) => acc + it.qtd, 0).toFixed(2));
+            const valorTotal = Number(itens.reduce((acc, it) => acc + it.subtotal, 0).toFixed(2));
+            const resumoProduto = itens.length === 1
+                ? itens[0].produto
+                : `${itens[0].produto} (+${itens.length - 1} ${itens.length - 1 === 1 ? 'item' : 'itens'})`;
 
             const nova = {
                 codigo: String(Math.floor(1000 + Math.random() * 9000)),
                 solicitante: u.nome || 'Engenharia Torquato',
-                obra: document.getElementById('sol-local').value,
-                produto: document.getElementById('sol-produto').value,
-                qtd,
-                valor_unitario: valorUnit,
-                valor_total: Number((qtd * valorUnit).toFixed(2)),
+                obra: local,
+                produto: resumoProduto,
+                qtd: qtdTotal,
+                valor_unitario: itens.length === 1 ? itens[0].valor_unitario : null,
+                valor_total: valorTotal,
+                itens_json: itens,
                 prazo: prazoISO.split('-').reverse().join('/'),
                 data: prazoISO,
                 status: 'Em análise'
